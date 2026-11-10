@@ -3710,7 +3710,119 @@ const EditarOperacion = () => {
         fetchInspeccionData();
     }, [operacionId, data?.header?.LoteID]);
 
-    const handleCierreClick = async () => {
+    // const handleCierreClick = async () => {
+    //     if (!data?.header?.inicioRevisado) {
+    //         await Swal.fire({
+    //             title: 'Advertencia',
+    //             text: 'Se debe aprobar la INSPECCIÓN INICIAL (IniciaCorte) antes de cerrar la operación',
+    //             icon: 'warning',
+    //             confirmButtonText: 'Aceptar',
+    //             confirmButtonColor: '#ffc107'
+    //         });
+    //         return;
+    //     }
+
+    //     if (!inspeccionData?.header?.finalRevisado) {
+    //         await Swal.fire({
+    //             title: 'Advertencia',
+    //             text: 'Se debe aprobar la INSPECCION FINAL antes de cerrar la operación',
+    //             icon: 'warning',
+    //             confirmButtonText: 'Aceptar',
+    //             confirmButtonColor: '#ffc107'
+    //         });
+    //         return;
+    //     }
+
+    //     if (!data || !data.lineas || !data.balance) return;
+
+    //     const TOLERANCIA_GENERAL = 0.005;
+    //     const TOLERANCIA_INDIVIDUAL = 0.35;
+    //     let mensajesError = [];
+    //     let requiereSupervisor = false;
+
+    //     for (const linea of data.lineas) {
+    //         if (linea.esSobrante || linea.esScrap) continue;
+    //         const programados = parseFloat(linea.Programados) || 0;
+    //         const sobreOrden = parseFloat(linea.SobreOrden) || 0;
+    //         const calidad = parseFloat(linea.Calidad) || 0;
+    //         const totalRegistrado = sobreOrden + calidad;
+    //         if (programados === 0) continue;
+
+    //         let toleranciaProg = programados * TOLERANCIA_GENERAL;
+    //         if (toleranciaProg < 2) toleranciaProg = 2;
+    //         const diferencia = Math.abs(totalRegistrado - programados);
+
+    //         if (diferencia > toleranciaProg) {
+    //             mensajesError.push(`Fuera Tolerancia en Serie/Lote ${linea.Destino || linea.SerieLote}`);
+    //         }
+    //         let toleranciaInd = programados * TOLERANCIA_INDIVIDUAL;
+    //         if (toleranciaInd < 2) toleranciaInd = 2;
+    //         if (diferencia > toleranciaInd) requiereSupervisor = true;
+    //         if (calidad > 0 && !linea.dictamen) {
+    //             mensajesError.push(`${linea.Destino || linea.SerieLote} - FALTA DICTAMEN DE CALIDAD`);
+    //         }
+    //     }
+
+    //     const kgsEntrantes = parseFloat(data.balance.kgsEntrantes) || 0;
+    //     const sobreOrdenTotal = parseFloat(data.balance.sobreOrden) || 0;
+    //     const calidadTotal = parseFloat(data.balance.calidad) || 0;
+    //     const sobranteTotal = parseFloat(data.balance.sobrante) || 0;
+    //     const scrapTotal = parseFloat(data.balance.scrap) || 0;
+    //     const saldo = kgsEntrantes - sobreOrdenTotal - calidadTotal - sobranteTotal - scrapTotal;
+    //     const saldoAbsoluto = Math.abs(saldo);
+    //     let toleranciaSaldo = kgsEntrantes * TOLERANCIA_GENERAL;
+    //     if (toleranciaSaldo < 2) toleranciaSaldo = 2;
+
+    //     if (saldoAbsoluto > toleranciaSaldo) {
+    //         mensajesError.push(`El SALDO DEBE estar dentro de la TOLERANCIA: ${toleranciaSaldo.toFixed(2).replace('.', ',')} kgs.`);
+    //     }
+
+    //     if (mensajesError.length > 0) {
+    //         await Swal.fire({
+    //             title: 'Advertencia',
+    //             html: `<div style="text-align: left; white-space: pre-wrap; font-family: monospace;">${mensajesError.join('\n')}</div>`,
+    //             icon: 'warning',
+    //             confirmButtonText: 'Aceptar',
+    //             confirmButtonColor: '#ffc107'
+    //         });
+    //         return;
+    //     }
+
+    //     const result = await Swal.fire({
+    //         title: '¿Confirmar Cierre?',
+    //         text: 'Se CERRARA la operación.',
+    //         icon: 'question',
+    //         showCancelButton: true,
+    //         confirmButtonColor: '#28a745',
+    //         confirmButtonText: 'Sí, cerrar',
+    //         cancelButtonText: 'Cancelar',
+    //         cancelButtonColor: '#6c757d'
+    //     });
+    //     if (!result.isConfirmed) return;
+
+    //     setModalLoading(true);
+    //     try {
+    //         const userStr = localStorage.getItem('user');
+    //         const userObj = userStr ? JSON.parse(userStr) : { nombre: 'SISTEMA' };
+    //         await axiosInstance.post(`/registracion/operaciones/cerrar/${operacionId}`, { usuario: userObj.nombre });
+    //         await Swal.fire('¡Éxito!', 'Operación cerrada con éxito.', 'success');
+    //         navigate(`/registracion/operaciones/${data.header.maquinaId}`);
+    //     } catch (error) {
+    //         Swal.fire('Error', error.response?.data?.error || 'Error al cerrar.', 'error');
+    //     } finally { setModalLoading(false); }
+    // };
+
+
+
+
+
+
+
+
+
+
+        const handleCierreClick = async () => {
+        // ✅ VB: groupBox1 bloqueado sin inspección inicial
         if (!data?.header?.inicioRevisado) {
             await Swal.fire({
                 title: 'Advertencia',
@@ -3722,6 +3834,7 @@ const EditarOperacion = () => {
             return;
         }
 
+        // ✅ VB: CierroFinal → bInspeccionFinalOK
         if (!inspeccionData?.header?.finalRevisado) {
             await Swal.fire({
                 title: 'Advertencia',
@@ -3737,8 +3850,9 @@ const EditarOperacion = () => {
 
         const TOLERANCIA_GENERAL = 0.005;
         const TOLERANCIA_INDIVIDUAL = 0.35;
-        let mensajesError = [];
-        let requiereSupervisor = false;
+        let mensajesLinea = [];        // ✅ VB: MensajeLinea (advertencia NO bloqueante)
+        let estaEnCalidad = false;     // ✅ VB: EstaEnCalidad (bloquea en Cierro())
+        let requiereSupervisor = false; // ✅ VB: ToleInd = false → panel supervisor
 
         for (const linea of data.lineas) {
             if (linea.esSobrante || linea.esScrap) continue;
@@ -3753,49 +3867,76 @@ const EditarOperacion = () => {
             const diferencia = Math.abs(totalRegistrado - programados);
 
             if (diferencia > toleranciaProg) {
-                mensajesError.push(`Fuera Tolerancia en Serie/Lote ${linea.Destino || linea.SerieLote}`);
+                mensajesLinea.push(`Fuera Tolerancia en Serie/Lote ${linea.Destino || linea.SerieLote}`);
             }
             let toleranciaInd = programados * TOLERANCIA_INDIVIDUAL;
             if (toleranciaInd < 2) toleranciaInd = 2;
             if (diferencia > toleranciaInd) requiereSupervisor = true;
             if (calidad > 0 && !linea.dictamen) {
-                mensajesError.push(`${linea.Destino || linea.SerieLote} - FALTA DICTAMEN DE CALIDAD`);
+                mensajesLinea.push(`${linea.Destino || linea.SerieLote} - FALTA DICTAMEN DE CALIDAD`);
+                estaEnCalidad = true;
             }
         }
 
+        // ✅✅ VB btnCierre_Click: muestra la advertencia por línea pero NO corta el flujo
+        if (mensajesLinea.length > 0) {
+            await Swal.fire({
+                title: 'Advertencia',
+                html: `<div style="text-align: left; white-space: pre-wrap; font-family: monospace;">${mensajesLinea.join('\n')}</div>`,
+                icon: 'warning',
+                confirmButtonText: 'Aceptar',
+                confirmButtonColor: '#ffc107'
+            });
+            // ⚠️ SIN return: igual que el VB, sigue hacia Cierro()
+        }
+
+        // ✅✅ VB Cierro(): saldo global y dictámenes (ESTOS sí bloquean)
         const kgsEntrantes = parseFloat(data.balance.kgsEntrantes) || 0;
         const sobreOrdenTotal = parseFloat(data.balance.sobreOrden) || 0;
         const calidadTotal = parseFloat(data.balance.calidad) || 0;
         const sobranteTotal = parseFloat(data.balance.sobrante) || 0;
         const scrapTotal = parseFloat(data.balance.scrap) || 0;
         const saldo = kgsEntrantes - sobreOrdenTotal - calidadTotal - sobranteTotal - scrapTotal;
-        const saldoAbsoluto = Math.abs(saldo);
         let toleranciaSaldo = kgsEntrantes * TOLERANCIA_GENERAL;
         if (toleranciaSaldo < 2) toleranciaSaldo = 2;
+        const saldoFuera = Math.abs(saldo) > toleranciaSaldo;
 
-        if (saldoAbsoluto > toleranciaSaldo) {
-            mensajesError.push(`El SALDO DEBE estar dentro de la TOLERANCIA: ${toleranciaSaldo.toFixed(2).replace('.', ',')} kgs.`);
+        if (saldoFuera || estaEnCalidad) {
+            if (saldoFuera) {
+                await Swal.fire({
+                    title: 'Advertencia',
+                    text: `El SALDO DEBE estar dentro de la TOLERANCIA para efectuar el cierre: ${toleranciaSaldo.toFixed(2).replace('.', ',')} kgs.`,
+                    icon: 'warning',
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#ffc107'
+                });
+            } else {
+                await Swal.fire({
+                    title: 'Advertencia',
+                    text: 'Hay Items donde falta DICTAMEN de CALIDAD',
+                    icon: 'warning',
+                    confirmButtonText: 'Aceptar',
+                    confirmButtonColor: '#ffc107'
+                });
+            }
+            return; // ✅ VB bloquea acá
         }
 
-        if (mensajesError.length > 0) {
-            await Swal.fire({
-                title: 'Advertencia',
-                html: `<div style="text-align: left; white-space: pre-wrap; font-family: monospace;">${mensajesError.join('\n')}</div>`,
-                icon: 'warning',
-                confirmButtonText: 'Aceptar',
-                confirmButtonColor: '#ffc107'
-            });
+        // ✅✅ VB: tolerancia individual excedida (35%) → autorización de supervisor
+        if (requiereSupervisor) {
+            setShowSupervisorModal(true);
             return;
         }
 
+        // ✅✅ VB CierroFinal(): confirmación de cierre (tu imagen 2)
         const result = await Swal.fire({
-            title: '¿Confirmar Cierre?',
-            text: 'Se CERRARA la operación.',
+            title: 'Confirma Operación',
+            text: 'Se CERRARA la operación. ¿CONFIRMA?',
             icon: 'question',
             showCancelButton: true,
             confirmButtonColor: '#28a745',
-            confirmButtonText: 'Sí, cerrar',
-            cancelButtonText: 'Cancelar',
+            confirmButtonText: 'Sí',
+            cancelButtonText: 'No',
             cancelButtonColor: '#6c757d'
         });
         if (!result.isConfirmed) return;
@@ -3812,6 +3953,13 @@ const EditarOperacion = () => {
         } finally { setModalLoading(false); }
     };
 
+
+
+
+
+
+
+    
     const handleNotasCalipsoClick = async () => {
         setModalLoading(true); setShowNotasCalipsoModal(true);
         try {
