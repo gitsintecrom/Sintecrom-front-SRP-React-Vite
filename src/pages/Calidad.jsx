@@ -376,6 +376,7 @@ const Calidad = () => {
                                             <option value="SL1">SL1</option>
                                             <option value="SL2">SL2</option>
                                             <option value="SL3">SL3</option>
+                                            <option value="SL3">SL4</option>
                                             <option value="PL1">PL1</option>
                                             <option value="PL2">PL2</option>
                                             <option value="PL3">PL3</option>
