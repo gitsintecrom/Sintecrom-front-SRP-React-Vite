@@ -242,6 +242,8 @@ const Calidad = () => {
     const [operacionSeleccionada, setOperacionSeleccionada] = useState(null);
     const [ultimaActualizacion, setUltimaActualizacion] = useState(null);
 
+    const MAQUINAS = ['SL1', 'SL2', 'SL3', 'SL4', 'PL1', 'PL2', 'PL3', 'EMB'];
+
     // ✅✅ REFS PARA EL AUTO-REFRESH (evitan closures viejos y requests solapados)
     const cargandoRef = useRef(false);
     const showModalRef = useRef(showModal);
@@ -372,15 +374,10 @@ const Calidad = () => {
                                     <Form.Group>
                                         <Form.Label className="fw-bold"><i className="fas fa-filter me-1"></i> Filtrar por Máquina:</Form.Label>
                                         <Form.Select value={maquinaFiltro} onChange={(e) => setMaquinaFiltro(e.target.value)} size="sm">
-                                            <option value="TODAS">TODAS</option>
-                                            <option value="SL1">SL1</option>
-                                            <option value="SL2">SL2</option>
-                                            <option value="SL3">SL3</option>
-                                            <option value="SL3">SL4</option>
-                                            <option value="PL1">PL1</option>
-                                            <option value="PL2">PL2</option>
-                                            <option value="PL3">PL3</option>
-                                            <option value="EMB">EMB</option>
+                                          <option value="TODAS">TODAS</option>
+                                          {MAQUINAS.map((m) => (
+                                              <option key={m} value={m}>{m}</option>
+                                          ))}
                                         </Form.Select>
                                     </Form.Group>
                                 </Col>
