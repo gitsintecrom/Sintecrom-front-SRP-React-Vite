@@ -242,7 +242,7 @@ const Calidad = () => {
     const [operacionSeleccionada, setOperacionSeleccionada] = useState(null);
     const [ultimaActualizacion, setUltimaActualizacion] = useState(null);
 
-    const MAQUINAS = ['SL1', 'SL2', 'SL3', 'SL4', 'PL1', 'PL2', 'PL3', 'EMB'];
+    const MAQUINAS = ['SL1', 'SL2', 'SL3', 'SL4', 'PL1', 'PL2', 'PL3', 'HOR', 'EMB'];
 
     // ✅✅ REFS PARA EL AUTO-REFRESH (evitan closures viejos y requests solapados)
     const cargandoRef = useRef(false);
