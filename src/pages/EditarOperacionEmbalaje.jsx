@@ -6217,30 +6217,6 @@ const EditarOperacionEmbalaje = () => {
                                     <div
                                         className="pedido-card-crema"
                                         onClick={() => {
-                                            // if (linea.tieneRegistros !== false) {
-                                            //     setSelectedLinea({ ...linea, CodigoProducto: header.CodProdPedido || header.CodProdFinal || '' });
-                                            //     setShowPesajeModal(true);
-                                            // }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
                                             if (linea.tieneRegistros !== false) {
                                                 setSelectedLinea({
                                                     ...linea,
@@ -6250,16 +6226,6 @@ const EditarOperacionEmbalaje = () => {
                                                     CodCliente: linea.CodCliente || header.CodCliente || '',
                                                     NumeroExterno: linea.NoDoc || '',
                                                     NotaVenta: linea.NumeroPedido || '',
-
-
-
-
-
-
-
-
-
-                                                    
                                                     // ✅✅ FICHA DEL SALIENTE (VB BuscoFichaTecnica) → etiqueta
                                                     Espesor: (header.fichaSaliente?.Espesor !== undefined && header.fichaSaliente.Espesor !== '') ? header.fichaSaliente.Espesor : linea.Espesor,
                                                     Ancho: header.fichaSaliente?.Ancho || linea.Ancho || '',
@@ -6273,11 +6239,6 @@ const EditarOperacionEmbalaje = () => {
                                                 });
                                                 setShowPesajeModal(true);
                                             }
-
-
-
-
-
                                         }}
                                         style={{ cursor: linea.tieneRegistros !== false ? 'pointer' : 'default' }}
                                     >
